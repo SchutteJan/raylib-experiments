@@ -31,6 +31,12 @@ fn draw_point(d: &mut RaylibDrawHandle, p: &Point3D) {
     d.draw_pixel(sp.x, sp.y, Color::WHITE);
 }
 
+fn draw_line(d: &mut RaylibDrawHandle, p1: &Point3D, p2: &Point3D) {
+    let sp1 = screen(p1);
+    let sp2 = screen(p2);
+    d.draw_line(sp1.x, sp1.y, sp2.x, sp2.y, Color::WHITE);
+}
+
 fn main() {
     let (mut rl, thread) = raylib::init().size(WIDTH, HEIGHT).title("CUBES").build();
     const FPS: i32 = 60;
@@ -83,6 +89,15 @@ fn main() {
         },
     ];
 
+    let faces = vec![
+        vec![0, 1, 2, 3], // Front face
+        vec![4, 5, 6, 7], // Back face
+        vec![0, 4],
+        vec![1, 5],
+        vec![2, 6],
+        vec![3, 7],
+    ];
+
     // let mut dz: f32 = 0.0;
 
     while !rl.window_should_close() {
@@ -91,17 +106,11 @@ fn main() {
         // dz += DT * 1.0;
 
         d.clear_background(Color::BLACK);
-        // draw_point(
-        //     &mut d,
-        //     &Point3D {
-        //         x: 0.5,
-        //         y: 0.0,
-        //         z: 1.0 + dz,
-        //     },
-        // )
 
-        for p in &points {
-            draw_point(&mut d, &p);
+        for f in &faces {
+            for i in 0..f.len() {
+                draw_line(&mut d, &points[f[i]], &points[f[(i + 1) % f.len()]]);
+            }
         }
     }
 }
