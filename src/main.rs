@@ -14,6 +14,16 @@ struct Point3D {
     z: f32,
 }
 
+fn rotate_y(p: &Point3D, angle: f32, cx: f32, cz: f32) -> Point3D {
+    let dx = p.x - cx;
+    let dz = p.z - cz;
+    Point3D {
+        x: cx + dx * angle.cos() - dz * angle.sin(),
+        y: p.y,
+        z: cz + dx * angle.sin() + dz * angle.cos(),
+    }
+}
+
 fn screen(p: &Point3D) -> PointScreen {
     // Coordinates point are -1..1
     // Screen coordinates are 0..w
@@ -26,10 +36,10 @@ fn screen(p: &Point3D) -> PointScreen {
     }
 }
 
-fn draw_point(d: &mut RaylibDrawHandle, p: &Point3D) {
-    let sp = screen(p);
-    d.draw_pixel(sp.x, sp.y, Color::WHITE);
-}
+// fn draw_point(d: &mut RaylibDrawHandle, p: &Point3D) {
+//     let sp = screen(p);
+//     d.draw_pixel(sp.x, sp.y, Color::WHITE);
+// }
 
 fn draw_line(d: &mut RaylibDrawHandle, p1: &Point3D, p2: &Point3D) {
     let sp1 = screen(p1);
@@ -98,18 +108,23 @@ fn main() {
         vec![3, 7],
     ];
 
-    // let mut dz: f32 = 0.0;
+    let mut angle: f32 = 0.0;
 
     while !rl.window_should_close() {
         let mut d = rl.begin_drawing(&thread);
 
-        // dz += DT * 1.0;
+        angle += DT * 1.0;
+
+        let rotated: Vec<Point3D> = points
+            .iter()
+            .map(|p| rotate_y(p, angle, 0.0, 1.5))
+            .collect();
 
         d.clear_background(Color::BLACK);
 
         for f in &faces {
             for i in 0..f.len() {
-                draw_line(&mut d, &points[f[i]], &points[f[(i + 1) % f.len()]]);
+                draw_line(&mut d, &rotated[f[i]], &rotated[f[(i + 1) % f.len()]]);
             }
         }
     }
