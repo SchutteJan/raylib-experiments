@@ -111,6 +111,9 @@ fn main() {
     let mut angle: f32 = 0.0;
 
     while !rl.window_should_close() {
+        if rl.is_key_pressed(KeyboardKey::KEY_Q) {
+            break;
+        }
         let mut d = rl.begin_drawing(&thread);
 
         angle += DT * 1.0;
