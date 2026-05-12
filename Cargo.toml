@@ -2,6 +2,7 @@
 name = "raylib-experiments"
 version = "0.1.0"
 edition = "2024"
+default-run = "lightning"
 
 [dependencies]
 raylib = {version = "5.5.1", features = ["wayland"] }
